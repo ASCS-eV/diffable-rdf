@@ -168,15 +168,13 @@ def _assert_xml_10_representable(graph: rdflib.Graph) -> None:
 def _finalize_rdf_xml(serialized: str) -> str:
     """Protect literal CR characters from XML 1.0 newline normalization.
 
-    A character reference is not normalized by XML parsers. Replacing only
-    raw CR characters preserves both CR and CRLF RDF literal values without
-    touching serializer-produced markup, ordinary LF, or existing escapes.
-
-    Pyoxigraph may emit literal CR characters in RDF/XML. Applying the
-    replacement produces XML 1.0 character references on every backend path.
+    A character reference is not normalized by XML parsers. Normalizing raw CR
+    characters and decimal ``&#13;`` references to ``&#xD;`` keeps RDF/XML
+    output byte-identical across serializers and pyoxigraph versions without
+    touching serializer-produced markup, ordinary LF, or literal ``&amp;#13;``.
     """
     _assert_xml_10_text_representable(serialized)
-    return serialized.replace("\r", "&#xD;")
+    return serialized.replace("\r", "&#xD;").replace("&#13;", "&#xD;")
 
 
 _XmlSortKey = tuple[str, tuple[tuple[str, str], ...], str, tuple["_XmlSortKey", ...]]
