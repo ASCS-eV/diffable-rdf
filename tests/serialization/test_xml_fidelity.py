@@ -72,6 +72,21 @@ def test_rdf_xml_preserves_diverse_literal_content_and_identity() -> None:
     assert "&amp;" in result and "&lt;" in result
 
 
+def test_rdf_xml_normalizes_cr_reference_without_touching_literal_text() -> None:
+    graph = Graph()
+    graph.bind("ex", EX)
+    value = "literal &#13; and \r"
+    graph.add((EX.s, EX.p, Literal(value)))
+
+    result = canonicalize_rdf_graph(graph, output_format="xml")
+
+    assert "\r" not in result
+    assert "&#13;" not in result
+    assert "&amp;#13;" in result
+    assert "&#xD;" in result
+    assert str(next(Graph().parse(data=result, format="xml").objects(EX.s, EX.p))) == value
+
+
 @pytest.mark.parametrize("output_format", ["xml", "XML", "rdf/xml", "RDF/XML"])
 def test_rdf_xml_aliases_use_exact_round_trip_guard(output_format: str) -> None:
     graph = Graph()

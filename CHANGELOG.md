@@ -12,6 +12,24 @@ about it.
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-10
+
+**Output bytes unchanged under pyoxigraph <= 0.5.13.** This release keeps
+RDF/XML output byte-identical under `pyoxigraph>=0.5.14`, which started
+escaping literal carriage returns as `&#13;` instead of emitting raw `\r`.
+
+### Fixed
+
+- RDF/XML output keeps emitting `&#xD;` for literal carriage returns under
+  `pyoxigraph>=0.5.14` and on the rdflib fallback path by normalizing XML 1.0
+  decimal `&#13;` character references to `&#xD;` without touching literal
+  `&amp;#13;` text.
+
+### Dependencies
+
+- The rdflib 8 CI job runs against the ASCS-eV fork tag
+  `envited-x/2026.12.10.2`.
+
 ## [0.4.2] - 2026-11-27
 
 **Output bytes unchanged under rdflib 7.** This release keeps the library's
